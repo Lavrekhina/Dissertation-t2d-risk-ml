@@ -203,3 +203,102 @@ def results_table(results: pd.DataFrame) -> pd.DataFrame:
     r["Calibration slope"] = r["cal_slope"].round(2)
     return r[["Analysis", "Model", "Features", "AUC (95% CI)", "PR-AUC", "Base rate",
               "Brier", "Calibration slope"]]
+
+
+# --------------------------------------------------------------------------
+# Slide-sized versions (drawn at the exact size they occupy on the slide, so
+# the text is read at its real point size)
+# --------------------------------------------------------------------------
+def slide_roc(oof: pd.DataFrame, results: pd.DataFrame, path: Path,
+              size: tuple[float, float] = (4.6, 3.7)) -> Path:
+    """Main analysis only, compact legend, for the results slide."""
+    with plt.rc_context({"font.size": 10, "axes.labelsize": 10, "xtick.labelsize": 9,
+                         "ytick.labelsize": 9, "legend.fontsize": 8.5}):
+        fig, ax = plt.subplots(figsize=size)
+        ax.plot([0, 1], [0, 1], color=TEXT2, lw=0.8, ls=":")
+        for model, colour in MODEL_COLOUR.items():
+            for s, ls in [("clinical", "--"), ("all", "-")]:
+                d = oof[(oof.analysis == "main") & (oof.model == model) & (oof.feature_set == s)]
+                fpr, tpr, _ = roc_curve(d["y"], d["p"])
+                auc = results.query("analysis == 'main' and model == @model "
+                                    "and feature_set == @s")["auc"].iloc[0]
+                ax.plot(fpr, tpr, color=colour, ls=ls, lw=1.6,
+                        label=f"{MODEL_LABEL[model]}, "
+                              f"{'clinical' if s == 'clinical' else 'all features'} ({auc:.3f})")
+        ax.set_xlim(0, 1), ax.set_ylim(0, 1.01)
+        ax.set_xlabel("False positive rate")
+        ax.set_ylabel("True positive rate")
+        ax.set_title("ROC, all participants (AUC)", loc="left", fontsize=10.5,
+                     fontweight="bold")
+        ax.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="none",
+                  framealpha=0.92, handlelength=2.2)
+        fig.subplots_adjust(left=0.14, right=0.97, top=0.91, bottom=0.13)
+        return _save(fig, path)
+
+
+def slide_ablation(comparisons: pd.DataFrame, path: Path,
+                   size: tuple[float, float] = (9.0, 3.4)) -> Path:
+    """Ablation gain without figure title or footnote (the slide carries them)."""
+    c = comparisons[comparisons["comparison"].str.endswith("vs clinical")].copy()
+    c["step"] = c["feature_set"].map({"clinical+lifestyle": "+ Lifestyle",
+                                      "all": "+ Lifestyle + diet"})
+    steps = ["+ Lifestyle", "+ Lifestyle + diet"]
+    lo, hi = min(c["ci_low"].min(), -0.02) - 0.003, max(c["ci_high"].max(), 0.012) + 0.006
+    with plt.rc_context({"font.size": 11, "axes.labelsize": 10.5, "xtick.labelsize": 9.5,
+                         "ytick.labelsize": 10.5, "legend.fontsize": 10}):
+        fig, axes = plt.subplots(1, 2, figsize=size, sharex=True)
+        for ax, analysis in zip(axes, ANALYSIS_TITLE):
+            d = c[c.analysis == analysis]
+            ax.axvline(0, color=TEXT, lw=1, zorder=1)
+            for j, (model, colour) in enumerate(MODEL_COLOUR.items()):
+                for i, step in enumerate(steps):
+                    r = d[(d.model == model) & (d.step == step)].iloc[0]
+                    y = i + (0.16 if j == 0 else -0.16)
+                    ax.plot([r.ci_low, r.ci_high], [y, y], color=colour, lw=2.2,
+                            solid_capstyle="round", zorder=2)
+                    ax.plot(r["diff"], y, marker="o" if j == 0 else "s", ms=8, color=colour,
+                            mec="white", mew=1.5, ls="none", zorder=3,
+                            label=MODEL_LABEL[model] if i == 0 else None)
+                    ax.text(r.ci_high + 0.001, y, f"{r['diff']:+.3f}", va="center",
+                            fontsize=9.5, color=TEXT)
+            ax.set_yticks(range(len(steps)), steps)
+            ax.set_ylim(-0.6, len(steps) - 0.4)
+            ax.invert_yaxis()
+            ax.set_xlim(lo, hi)
+            ax.grid(axis="y", visible=False)
+            ax.set_title(ANALYSIS_TITLE[analysis], loc="left", fontsize=11.5, fontweight="bold")
+            ax.set_xlabel("Change in AUC vs clinical-only (95% CI)")
+        axes[0].legend(loc="upper left", frameon=False)
+        fig.subplots_adjust(left=0.15, right=0.98, top=0.90, bottom=0.17, wspace=0.42)
+        return _save(fig, path)
+
+
+def slide_calibration(oof: pd.DataFrame, results: pd.DataFrame, path: Path,
+                      size: tuple[float, float] = (4.6, 3.7), feature_set: str = "all") -> Path:
+    """Calibration by decile, all participants, for the results slide."""
+    sub = oof[(oof.analysis == "main") & (oof.feature_set == feature_set)]
+    with plt.rc_context({"font.size": 10, "axes.labelsize": 10, "xtick.labelsize": 9,
+                         "ytick.labelsize": 9, "legend.fontsize": 8.5}):
+        fig, ax = plt.subplots(figsize=size)
+        top = 0
+        for j, (model, colour) in enumerate(MODEL_COLOUR.items()):
+            d = sub[sub.model == model]
+            g = d.groupby(pd.qcut(d["p"], 10, duplicates="drop"), observed=True).agg(
+                pred=("p", "mean"), obs=("y", "mean"), n=("y", "size"))
+            se = np.sqrt(g.obs * (1 - g.obs) / g.n)
+            slope = results.query("analysis == 'main' and model == @model and "
+                                  "feature_set == @feature_set")["cal_slope"].iloc[0]
+            ax.errorbar(g.pred, g.obs, yerr=1.96 * se, color=colour, lw=1.6,
+                        marker="o" if j == 0 else "s", ms=5.5, mec="white", mew=1,
+                        capsize=0, label=f"{MODEL_LABEL[model]} (slope {slope:.2f})")
+            top = max(top, g.pred.max(), (g.obs + 1.96 * se).max())
+        top = min(1, top * 1.06)
+        ax.plot([0, top], [0, top], color=TEXT2, lw=0.8, ls=":", label="Perfect calibration")
+        ax.set_xlim(0, top), ax.set_ylim(0, top)
+        ax.set_xlabel("Mean predicted risk (decile)")
+        ax.set_ylabel("Observed proportion with diabetes")
+        ax.set_title("Calibration, all participants, all features", loc="left",
+                     fontsize=10.5, fontweight="bold")
+        ax.legend(loc="upper left", frameon=False)
+        fig.subplots_adjust(left=0.15, right=0.97, top=0.91, bottom=0.13)
+        return _save(fig, path)
