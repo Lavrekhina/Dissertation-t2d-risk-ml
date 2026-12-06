@@ -55,11 +55,11 @@ These 377 training-set people (4.0%) are two different groups:
 | Handling | Model | n | Clinical | All | Gain (95% CI) |
 |---|---|---|---|---|---|
 | Mask diet values (main) | logistic | 9,484 | 0.838 | 0.843 | +0.005 (0.001 to 0.008) |
-| Mask diet values (main) | gradient boosting | 9,484 | 0.823 | 0.834 | +0.011 (0.004 to 0.017) |
+| Mask diet values (main) | gradient boosting | 9,484 | 0.823 | 0.835 | +0.012 (0.005 to 0.018) |
 | Drop these people | logistic | 9,107 | 0.839 | 0.845 | +0.006 (0.002 to 0.010) |
 | Drop these people | gradient boosting | 9,107 | 0.821 | 0.833 | +0.011 (0.005 to 0.018) |
 | Keep raw values | logistic | 9,484 | 0.838 | 0.843 | +0.005 (0.001 to 0.008) |
-| Keep raw values | gradient boosting | 9,484 | 0.823 | 0.834 | +0.011 (0.004 to 0.017) |
+| Keep raw values | gradient boosting | 9,484 | 0.823 | 0.834 | +0.010 (0.004 to 0.017) |
 
 **Conclusion:** all three handlings give the same result. Keep masking as the main approach, because dropping these people would remove a group whose diabetes prevalence is twice the average (25%). That group probably includes diagnosed people who restrict their diet or under-report it.
 
@@ -70,10 +70,10 @@ This leaves 8,066 training-set people with 292 undiagnosed cases (3.6%).
 | Analysis | Model | Clinical | + lifestyle | All | Gain from lifestyle + diet (95% CI) |
 |---|---|---|---|---|---|
 | Main (all participants) | logistic | 0.838 | 0.839 | 0.843 | **+0.005 (0.001 to 0.008)** |
-| Main (all participants) | gradient boosting | 0.823 | 0.828 | 0.834 | **+0.011 (0.004 to 0.017)** |
+| Main (all participants) | gradient boosting | 0.823 | 0.828 | 0.835 | **+0.012 (0.005 to 0.018)** |
 | Excluding diagnosed | logistic | 0.816 | 0.814 | 0.807 | **−0.009 (−0.017 to −0.001)** |
 | Excluding diagnosed | gradient boosting | 0.786 | 0.776 | 0.784 | **−0.002 (−0.020 to 0.019)** |
 
 PR-AUC excluding diagnosed is 0.13 (logistic, clinical) against a prevalence of 0.036, so the model still finds undiagnosed cases at about 3.6 times the rate of chance.
 
-**Conclusion, and the key finding so far:** in the main analysis, lifestyle and diet add a small but significant amount (+0.005 to +0.011 AUC). **That gain disappears, or turns slightly negative, once people who already know they have diabetes are excluded.** The small gain in the main analysis therefore most likely reflects how diagnosed people have *changed* their diet and activity (EDA §5), not diet as a risk factor. For RQ1, the honest answer is that diet and lifestyle add no predictive value for **undiagnosed** diabetes beyond clinical measures. For RQ2, SHAP rankings of diet and lifestyle should be reported for both analyses. This finding needs tuned models and CIs (T07–T12) before it is final.
+**Conclusion, and the key finding so far:** in the main analysis, lifestyle and diet add a small but significant amount (+0.005 to +0.012 AUC). **That gain disappears, or turns slightly negative, once people who already know they have diabetes are excluded.** The small gain in the main analysis therefore most likely reflects how diagnosed people have *changed* their diet and activity (EDA §5), not diet as a risk factor. For RQ1, the honest answer is that diet and lifestyle add no predictive value for **undiagnosed** diabetes beyond clinical measures. For RQ2, SHAP rankings of diet and lifestyle should be reported for both analyses. This finding needs tuned models and CIs (T07–T12) before it is final.
