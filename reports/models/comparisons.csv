@@ -1,0 +1,15 @@
+analysis,comparison,model,feature_set,diff,ci_low,ci_high,excludes_zero
+main,clinical+lifestyle vs clinical,logistic (elastic net),clinical+lifestyle,0.0014611750325914663,-0.0005187097875932134,0.003526048732084621,False
+main,all vs clinical,logistic (elastic net),all,0.004799125092476375,0.0011619030924881868,0.00839339073693049,True
+main,clinical+lifestyle vs clinical,xgboost,clinical+lifestyle,0.002838388081276899,-0.00039665773642618974,0.0059544961801854335,False
+main,all vs clinical,xgboost,all,0.005281941976829296,0.00036257959107877384,0.009875677387144248,True
+main,xgboost vs logistic (elastic net),xgboost vs logistic (elastic net),clinical,-0.001069699326222695,-0.005576934045154111,0.0036738335246075194,False
+main,xgboost vs logistic (elastic net),xgboost vs logistic (elastic net),clinical+lifestyle,0.0003075137224627378,-0.00407879191546576,0.005244644149862226,False
+main,xgboost vs logistic (elastic net),xgboost vs logistic (elastic net),all,-0.0005868824418697738,-0.005197863340023296,0.004188511688124563,False
+undiagnosed only,clinical+lifestyle vs clinical,logistic (elastic net),clinical+lifestyle,-0.0009515384967807572,-0.00588397655079867,0.004089812663460453,False
+undiagnosed only,all vs clinical,logistic (elastic net),all,-0.007472220362219062,-0.015976447286070186,0.001063981438371061,False
+undiagnosed only,clinical+lifestyle vs clinical,xgboost,clinical+lifestyle,-0.009092258705696188,-0.016727655129496248,-0.0009313061836618104,True
+undiagnosed only,all vs clinical,xgboost,all,-0.003996461686478603,-0.01435297328005706,0.00775864734806301,False
+undiagnosed only,xgboost vs logistic (elastic net),xgboost vs logistic (elastic net),clinical,-0.011584540671222388,-0.025331164711999442,0.00018551007224689624,False
+undiagnosed only,xgboost vs logistic (elastic net),xgboost vs logistic (elastic net),clinical+lifestyle,-0.019725260880137818,-0.03397478139826077,-0.006608040901866669,True
+undiagnosed only,xgboost vs logistic (elastic net),xgboost vs logistic (elastic net),all,-0.008108781995481928,-0.021698711611705362,0.004975303366599273,False
