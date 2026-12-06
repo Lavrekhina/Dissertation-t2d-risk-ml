@@ -1,0 +1,13 @@
+Analysis,Model,Features,AUC (95% CI),PR-AUC,Base rate,Brier,Calibration slope
+All participants,Logistic regression,Clinical,0.838 (0.827–0.848),0.444,13.6%,0.094,0.98
+All participants,Logistic regression,+ Lifestyle,0.839 (0.829–0.849),0.445,13.6%,0.094,0.98
+All participants,Logistic regression,+ Diet (all),0.843 (0.832–0.853),0.454,13.6%,0.093,0.98
+All participants,XGBoost,Clinical,0.837 (0.826–0.847),0.44,13.6%,0.094,0.98
+All participants,XGBoost,+ Lifestyle,0.840 (0.829–0.850),0.44,13.6%,0.094,0.94
+All participants,XGBoost,+ Diet (all),0.842 (0.832–0.852),0.445,13.6%,0.094,0.96
+Undiagnosed diabetes only,Logistic regression,Clinical,0.817 (0.796–0.836),0.13,3.6%,0.033,1.01
+Undiagnosed diabetes only,Logistic regression,+ Lifestyle,0.816 (0.795–0.835),0.131,3.6%,0.033,1.01
+Undiagnosed diabetes only,Logistic regression,+ Diet (all),0.809 (0.789–0.829),0.127,3.6%,0.033,1.05
+Undiagnosed diabetes only,XGBoost,Clinical,0.805 (0.782–0.826),0.131,3.6%,0.033,0.94
+Undiagnosed diabetes only,XGBoost,+ Lifestyle,0.796 (0.774–0.818),0.119,3.6%,0.033,0.91
+Undiagnosed diabetes only,XGBoost,+ Diet (all),0.801 (0.779–0.824),0.133,3.6%,0.033,0.94
