@@ -176,3 +176,11 @@ def test_diet_averaging_and_density():
 def test_no_leakage_columns_in_feature_groups():
     feats = set(sum(config.FEATURES.values(), []))
     assert not feats & set(S.LEAKAGE_COLUMNS + ["diabetes", "hba1c"])
+
+
+def test_skip_dietary_recall_step(raw_dir, reader):
+    from t2d.cohort import DIET_RECALL_STEP
+    main, _ = build(raw_dir, reader)
+    expanded, flow = build(raw_dir, reader, skip=(DIET_RECALL_STEP,))
+    assert set(main["SEQN"]) < set(expanded["SEQN"])
+    assert not any(DIET_RECALL_STEP in s["step"] for s in flow)

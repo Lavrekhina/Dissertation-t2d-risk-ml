@@ -280,10 +280,14 @@ def _counts(d: pd.DataFrame) -> dict:
     return c
 
 
-def apply_exclusions(df: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
+def apply_exclusions(df: pd.DataFrame, skip: tuple[str, ...] = ()
+                     ) -> tuple[pd.DataFrame, list[dict]]:
+    """Apply EXCLUSIONS in order; labels in ``skip`` are not applied (sensitivity analyses)."""
     flow = [{"step": "All NHANES participants", **_counts(df), "excluded": None}]
     cur = df
     for label, keep in EXCLUSIONS:
+        if label in skip:
+            continue
         mask = keep(cur).fillna(False).astype(bool)
         dropped = cur[~mask]
         cur = cur[mask]
@@ -294,6 +298,9 @@ def apply_exclusions(df: pd.DataFrame) -> tuple[pd.DataFrame, list[dict]]:
                  "diabetes_cases": int(final["diabetes"].sum()),
                  "prevalence_unweighted": round(float(final["diabetes"].mean()), 4)})
     return final, flow
+
+
+DIET_RECALL_STEP = "No reliable day-1 dietary recall"
 
 
 def check_cohort(df: pd.DataFrame) -> None:
@@ -309,9 +316,9 @@ def check_cohort(df: pd.DataFrame) -> None:
     assert not leaked, f"leakage columns listed as features: {leaked}"
 
 
-def build(raw_dir: Path = config.RAW, reader: Reader = read_xpt
-          ) -> tuple[pd.DataFrame, list[dict]]:
+def build(raw_dir: Path = config.RAW, reader: Reader = read_xpt,
+          skip: tuple[str, ...] = ()) -> tuple[pd.DataFrame, list[dict]]:
     raw = load_all(raw_dir, reader)
-    cohort, flow = apply_exclusions(derive(raw))
+    cohort, flow = apply_exclusions(derive(raw), skip)
     check_cohort(cohort)
     return cohort, flow
